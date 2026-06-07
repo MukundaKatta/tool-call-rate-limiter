@@ -13,6 +13,7 @@ regardless of which tool is invoked.
 
 from __future__ import annotations
 
+import functools
 import time
 from typing import Any, Callable
 
@@ -304,11 +305,11 @@ class ToolRateLimiter:
         """
 
         def decorator(fn: Callable[..., Any]) -> Callable[..., Any]:
-            def wrapper(**kwargs: Any) -> Any:
+            @functools.wraps(fn)
+            def wrapper(*args: Any, **kwargs: Any) -> Any:
                 self.acquire(tool_name)
-                return fn(**kwargs)
+                return fn(*args, **kwargs)
 
-            wrapper.__name__ = fn.__name__
             return wrapper
 
         return decorator

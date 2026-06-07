@@ -361,6 +361,34 @@ def test_wrap_raises_when_exhausted():
         add(x=3, y=4)
 
 
+def test_wrap_passes_positional_args():
+    clock, _ = make_clock()
+    trl = ToolRateLimiter()
+    trl.add("add", rate=10, clock=clock)
+
+    @trl.wrap("add")
+    def add(x, y):
+        return x + y
+
+    assert add(1, 2) == 3
+    assert add(1, y=2) == 3
+
+
+def test_wrap_preserves_metadata():
+    clock, _ = make_clock()
+    trl = ToolRateLimiter()
+    trl.add("greet", rate=10, clock=clock)
+
+    @trl.wrap("greet")
+    def greet(name):
+        """Return a greeting."""
+        return f"hi {name}"
+
+    assert greet.__name__ == "greet"
+    assert greet.__doc__ == "Return a greeting."
+    assert greet.__wrapped__ is not None
+
+
 # ---------------------------------------------------------------------------
 # ToolRateLimiter — reset
 # ---------------------------------------------------------------------------
